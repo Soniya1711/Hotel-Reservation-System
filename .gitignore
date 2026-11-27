@@ -1,0 +1,22 @@
+# Sensitive environment variables and database credentials
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Database backups
+backups/
+*.sql.bak
+*.dump
+
+# User-uploaded images
+uploads/
+
+# Log files
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db

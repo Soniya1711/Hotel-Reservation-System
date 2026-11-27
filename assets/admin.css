@@ -1,0 +1,565 @@
+/* =========================================
+   ADMIN / STAFF MANAGEMENT PORTAL
+========================================= */
+
+/* Define the general appearance of the admin and staff interface. */
+.admin-body {
+    margin: 0;
+    background: #f1f5f9;
+    color: #1e293b;
+    font-family: Arial, sans-serif;
+}
+
+/* Include padding and borders within the total dimensions of elements. */
+.admin-body * {
+    box-sizing: border-box;
+}
+
+/* Create a flexible layout containing the sidebar and main content area. */
+.admin-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+
+/* Create a fixed-width navigation sidebar that remains visible while scrolling. */
+.admin-sidebar {
+    width: 250px;
+    flex-shrink: 0;
+    background: #14243d;
+    color: white;
+    padding: 28px 18px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Separate the portal branding from the navigation menu. */
+.admin-brand {
+    padding: 10px 8px 30px;
+    border-bottom: 1px solid #334155;
+    margin-bottom: 25px;
+}
+
+/* Style the main title displayed in the sidebar. */
+.admin-brand h2 {
+    color: #ffffff;
+    font-size: 21px;
+    margin: 0 0 8px;
+}
+
+/* Style the subtitle displayed below the portal title. */
+.admin-brand p {
+    color: #d4af37;
+    font-size: 12px;
+    margin: 0;
+    letter-spacing: 1px;
+}
+
+/* Style the labels used to identify navigation menu sections. */
+.admin-menu-label {
+    color: #94a3b8;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    margin: 20px 10px 12px;
+}
+
+/* Arrange the management navigation links vertically. */
+.admin-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+/* Apply consistent styling and spacing to sidebar navigation links. */
+.admin-navigation a {
+    color: #e2e8f0;
+    text-decoration: none;
+    padding: 14px 15px;
+    border-radius: 7px;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+/* Highlight navigation links when the user hovers over them. */
+.admin-navigation a:hover {
+    background: #304664;
+    color: white;
+}
+
+/* Use a different text color to distinguish the logout link. */
+.admin-navigation .admin-logout {
+    color: #fca5a5;
+}
+
+/* Position additional sidebar information at the bottom of the sidebar. */
+.admin-sidebar-footer {
+    margin-top: auto;
+    padding: 25px 10px 5px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+/* Main Area */
+
+/* Allow the main management area to occupy the remaining available space. */
+.admin-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Create the top navigation bar containing the page title and user profile. */
+.admin-topbar {
+    background: white;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 20px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+/* Style the page title displayed in the top navigation bar. */
+.admin-topbar h2 {
+    color: #14243d;
+    font-size: 22px;
+    margin: 0 0 5px;
+}
+
+/* Style the descriptive text below the page title. */
+.admin-topbar p {
+    font-size: 12px;
+    color: #64748b;
+    margin: 0;
+}
+
+/* Arrange the authenticated user's avatar and profile information horizontally. */
+.admin-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Create a circular avatar for displaying the user's initial. */
+.admin-avatar {
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    background: #14243d;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+/* Arrange the user's name and role vertically. */
+.admin-profile-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+/* Highlight the name of the authenticated staff member or administrator. */
+.admin-profile-info strong {
+    color: #1e293b;
+    font-size: 14px;
+}
+
+/* Style the user's assigned role displayed below their name. */
+.admin-profile-info span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* Define the main content area used to display management pages. */
+.admin-content {
+    padding: 30px;
+    background: #f1f5f9;
+    flex: 1;
+}
+
+/* Style the management portal footer and separate it from the main content. */
+.admin-footer {
+    padding: 20px;
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+    background: white;
+    border-top: 1px solid #e2e8f0;
+}
+
+/* Dashboard Welcome */
+
+/* Arrange the dashboard welcome message and user role indicator horizontally. */
+.dashboard-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+/* Style the introductory label displayed above the dashboard heading. */
+.dashboard-eyebrow {
+    color: #a17c25;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+/* Style the main welcome heading on the dashboard. */
+.dashboard-welcome h1 {
+    color: #14243d;
+    font-size: 30px;
+    margin: 12px 0;
+}
+
+/* Style the descriptive text displayed below the welcome heading. */
+.dashboard-welcome p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Create a rounded indicator displaying the user's assigned role. */
+.dashboard-role {
+    background: #e2e8f0;
+    color: #14243d;
+    padding: 9px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* Statistics */
+
+/* Arrange dashboard statistics into four equally sized columns. */
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+/* Create individual statistics cards with colored borders and subtle shadows. */
+.dashboard-stat-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #2563eb;
+    border-radius: 10px;
+    padding: 24px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* Style the label describing each dashboard statistic. */
+.dashboard-stat-card p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Emphasize the numerical value displayed inside each statistics card. */
+.dashboard-stat-card h2 {
+    font-size: 34px;
+    color: #14243d;
+    margin: 15px 0;
+}
+
+/* Style links that provide access to the corresponding management pages. */
+.dashboard-stat-card a {
+    font-size: 12px;
+    color: #475569;
+    text-decoration: none;
+}
+
+/* Underline statistics card links when hovered over. */
+.dashboard-stat-card a:hover {
+    text-decoration: underline;
+}
+
+/* Apply a blue left border to distinguish a statistics category. */
+.stat-blue {
+    border-left-color: #2563eb;
+}
+
+/* Apply a green left border to distinguish a statistics category. */
+.stat-green {
+    border-left-color: #059669;
+}
+
+/* Apply a purple left border to distinguish a statistics category. */
+.stat-purple {
+    border-left-color: #7c3aed;
+}
+
+/* Apply an orange left border to distinguish a statistics category. */
+.stat-orange {
+    border-left-color: #d97706;
+}
+
+/* Dashboard Panels */
+
+/* Arrange the dashboard overview panels into two equal columns. */
+.dashboard-panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+/* Create reusable dashboard panels for displaying management information. */
+.dashboard-panel {
+    background: white;
+    padding: 25px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    min-width: 0;
+}
+
+/* Style the heading displayed inside each dashboard panel. */
+.dashboard-panel h2 {
+    font-size: 18px;
+    color: #14243d;
+    margin: 0 0 20px;
+}
+
+/* Display overview labels and their corresponding values on opposite sides. */
+.dashboard-overview-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 14px;
+}
+
+/* Remove the unnecessary bottom border from the final overview row. */
+.dashboard-overview-row:last-child {
+    border-bottom: none;
+}
+
+/* Quick Actions */
+
+/* Arrange quick action links horizontally and allow them to wrap when needed. */
+.dashboard-quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+/* Style quick action links as buttons for frequently used management tasks. */
+.dashboard-quick-actions a {
+    background: #14243d;
+    color: white;
+    padding: 13px 20px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* Change the background color of quick action buttons on hover. */
+.dashboard-quick-actions a:hover {
+    background: #304664;
+}
+
+/* Recent Bookings Table */
+
+/* Align the recent bookings heading and navigation link horizontally. */
+.dashboard-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+/* Remove the default heading margin to maintain consistent alignment. */
+.dashboard-panel-heading h2 {
+    margin: 0;
+}
+
+/* Style the link used to access additional booking records. */
+.dashboard-panel-heading a {
+    color: #2563eb;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+/* Allow horizontal scrolling when the bookings table exceeds the available width. */
+.dashboard-table-wrapper {
+    overflow-x: auto;
+}
+
+/* Define the table layout and maintain a minimum width for readable booking data. */
+.dashboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+    font-size: 13px;
+}
+
+/* Style the table headers to distinguish them from booking records. */
+.dashboard-table th {
+    background: #f1f5f9;
+    color: #475569;
+    padding: 15px;
+    text-align: left;
+}
+
+/* Apply consistent spacing and borders to booking information cells. */
+.dashboard-table td {
+    padding: 16px 15px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+}
+
+/* Highlight a booking row when the user hovers over it. */
+.dashboard-table tr:hover td {
+    background: #f8fafc;
+}
+
+/* Style the empty-state message displayed when no booking records are available. */
+.dashboard-empty {
+    text-align: center;
+    padding: 30px;
+}
+
+/* Create rounded status indicators for displaying reservation statuses. */
+.dashboard-status {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: capitalize;
+}
+
+/* Use orange text to represent bookings awaiting confirmation. */
+.status-pending {
+    color: #b45309;
+}
+
+/* Use green text to represent confirmed bookings. */
+.status-confirmed {
+    color: #15803d;
+}
+
+/* Use blue text to represent completed bookings. */
+.status-completed {
+    color: #1d4ed8;
+}
+
+/* Use red text to represent cancelled bookings. */
+.status-cancelled {
+    color: #b91c1c;
+}
+
+/* Apply a light orange background to pending booking status indicators. */
+.dashboard-status.status-pending {
+    background: #fef3c7;
+}
+
+/* Apply a light green background to confirmed booking status indicators. */
+.dashboard-status.status-confirmed {
+    background: #dcfce7;
+}
+
+/* Apply a light blue background to completed booking status indicators. */
+.dashboard-status.status-completed {
+    background: #dbeafe;
+}
+
+/* Apply a light red background to cancelled booking status indicators. */
+.dashboard-status.status-cancelled {
+    background: #fee2e2;
+}
+
+/* Responsive Layout */
+
+/* Adjust the dashboard statistics layout for medium-sized screens. */
+@media (max-width: 1200px) {
+
+    /* Display statistics cards in two columns instead of four. */
+    .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Adjust the management portal layout for tablets and smaller screens. */
+@media (max-width: 850px) {
+
+    /* Reduce the sidebar width to provide more space for the main content. */
+    .admin-sidebar {
+        width: 200px;
+    }
+
+    /* Reduce the internal spacing of the main content area. */
+    .admin-content {
+        padding: 20px;
+    }
+
+    /* Stack dashboard panels vertically when horizontal space is limited. */
+    .dashboard-panels {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Adapt the management portal layout for mobile devices. */
+@media (max-width: 600px) {
+
+    /* Position the sidebar above the main content instead of beside it. */
+    .admin-layout {
+        flex-direction: column;
+    }
+
+    /* Allow the sidebar to occupy the full width and scroll with the page. */
+    .admin-sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+    }
+
+    /* Reduce topbar spacing and allow its content to wrap onto multiple lines. */
+    .admin-topbar {
+        padding: 15px;
+        flex-wrap: wrap;
+    }
+
+    /* Reduce the main content padding for mobile screens. */
+    .admin-content {
+        padding: 15px;
+    }
+
+    /* Display dashboard statistics cards in a single column. */
+    .dashboard-stats {
+        grid-template-columns: 1fr;
+    }
+
+    /* Stack the welcome message and user role indicator vertically. */
+    .dashboard-welcome {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    /* Reduce the dashboard welcome heading size on mobile devices. */
+    .dashboard-welcome h1 {
+        font-size: 24px;
+    }
+
+    /* Arrange quick action buttons vertically on smaller screens. */
+    .dashboard-quick-actions {
+        flex-direction: column;
+    }
+
+    /* Reduce the internal spacing of dashboard panels for mobile devices. */
+    .dashboard-panel {
+        padding: 18px;
+    }
+}
