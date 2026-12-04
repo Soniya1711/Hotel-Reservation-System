@@ -32,8 +32,11 @@ function validHotel(overrides = {}) {
 // 1. VALID HOTEL INFORMATION
 // ========================================
 
-Deno.test("Valid hotel information", () => {
-    assertEquals(validateHotel(validHotel()), "");
+Deno.test("Complete hotel information - Valid data | Accepted | Accepted", () => {
+    assertEquals(
+        validateHotel(validHotel()),
+        ""
+    );
 });
 
 
@@ -642,7 +645,7 @@ Deno.test("Image URL - Relative file path", () => {
 // 8. HOTEL FORM NORMALIZATION
 // ========================================
 
-Deno.test("Read hotel form - Normalize submitted data", () => {
+Deno.test("Hotel form - Valid submitted data | Accepted | Accepted", () => {
 
     const formData = new FormData();
 
@@ -666,9 +669,11 @@ Deno.test("Read hotel form - Normalize submitted data", () => {
         available_date: "2027-01-15",
         image_path: "https://example.com/hotel.jpg"
     });
+
+    assertEquals(validateHotel(hotel), "");
 });
 
-Deno.test("Read hotel form - Missing fields", () => {
+Deno.test("Hotel form - Missing fields | Rejected | Rejected", () => {
 
     const formData = new FormData();
 
@@ -682,4 +687,9 @@ Deno.test("Read hotel form - Missing fields", () => {
         available_date: "",
         image_path: ""
     });
+
+    assertEquals(
+        validateHotel(hotel),
+        "Hotel name must be between 2 and 100 characters."
+    );
 });

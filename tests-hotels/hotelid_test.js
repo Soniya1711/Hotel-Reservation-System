@@ -1,3 +1,4 @@
+
 import {
     assert,
     assertEquals,
@@ -27,43 +28,80 @@ async function queryDatabase(sql) {
     }
 }
 
+// Display test data and expected result.
+let currentTestData = "";
+let currentExpectedResult = "";
+
+// Store test data and expected result.
+function logExpected(testData, expectedResult) {
+    currentTestData = String(testData);
+    currentExpectedResult = expectedResult;
+}
+
+// Display all results on a single line.
+function logActual(actualResult) {
+    console.log(
+        `${currentTestData} | ${currentExpectedResult} | ${actualResult}`
+    );
+}
+
 // Test 1: Hotel ID is a primary key.
 Deno.test("Hotel ID - Primary key constraint", async () => {
+    logExpected("hotel_id", "Primary key constraint should exist.");
+
     const rows = await queryDatabase(
         "SHOW COLUMNS FROM hotels LIKE 'hotel_id'"
     );
 
     assertEquals(rows.length, 1);
+
+    logActual(`Key = ${rows[0].Key}`);
+
     assertEquals(rows[0].Key, "PRI");
 });
 
 // Test 2: Hotel ID has an integer data type.
 Deno.test("Hotel ID - Integer data type", async () => {
+    logExpected("hotel_id", "Integer data type (INT).");
+
     const rows = await queryDatabase(
         "SHOW COLUMNS FROM hotels LIKE 'hotel_id'"
     );
 
     assertEquals(rows.length, 1);
+
+    logActual(`Data type = ${rows[0].Type}`);
+
     assert(/^int\b/i.test(rows[0].Type));
 });
 
 // Test 3: Hotel ID cannot store NULL.
 Deno.test("Hotel ID - NOT NULL constraint", async () => {
+    logExpected("hotel_id", "NULL storage should not be allowed.");
+
     const rows = await queryDatabase(
         "SHOW COLUMNS FROM hotels LIKE 'hotel_id'"
     );
 
     assertEquals(rows.length, 1);
+
+    logActual(`NULL allowed = ${rows[0].Null}`);
+
     assertEquals(rows[0].Null, "NO");
 });
 
 // Test 4: Hotel ID is configured for automatic generation.
 Deno.test("Hotel ID - Auto increment", async () => {
+    logExpected("hotel_id", "AUTO_INCREMENT should be enabled.");
+
     const rows = await queryDatabase(
         "SHOW COLUMNS FROM hotels LIKE 'hotel_id'"
     );
 
     assertEquals(rows.length, 1);
+
+    logActual(`Extra = ${rows[0].Extra}`);
+
     assert(rows[0].Extra.includes("auto_increment"));
 });
 
@@ -77,7 +115,20 @@ Deno.test("Hotel ID - Unique values", async () => {
 
     const ids = rows.map(row => row.hotel_id);
 
-    assertEquals(new Set(ids).size, ids.length);
+    logExpected(
+        ids.join(", "),
+        "All existing hotel IDs should be unique."
+    );
+
+    const uniqueCount = new Set(ids).size;
+
+    logActual(
+        uniqueCount === ids.length
+            ? "All existing hotel IDs are unique."
+            : "Duplicate hotel IDs were found."
+    );
+
+    assertEquals(uniqueCount, ids.length);
 });
 
 // Test 6: Existing hotel IDs are integers.
@@ -87,6 +138,17 @@ Deno.test("Hotel ID - Valid integer values", async () => {
     );
 
     assert(rows.length > 0, "No hotel records available");
+
+    logExpected(
+        rows.map(row => row.hotel_id).join(", "),
+        "All hotel IDs should contain integer values."
+    );
+
+    logActual(
+        rows.every(row => Number.isInteger(row.hotel_id))
+            ? "All hotel IDs contain integer values."
+            : "Invalid integer values were found."
+    );
 
     for (const row of rows) {
         assert(Number.isInteger(row.hotel_id));
@@ -101,6 +163,17 @@ Deno.test("Hotel ID - Positive values", async () => {
 
     assert(rows.length > 0, "No hotel records available");
 
+    logExpected(
+        rows.map(row => row.hotel_id).join(", "),
+        "All existing hotel IDs should be greater than zero."
+    );
+
+    logActual(
+        rows.every(row => row.hotel_id > 0)
+            ? "All existing hotel IDs are positive."
+            : "Non-positive hotel IDs were found."
+    );
+
     for (const row of rows) {
         assert(row.hotel_id > 0);
     }
@@ -113,6 +186,17 @@ Deno.test("Hotel ID - No NULL values", async () => {
     );
 
     assert(rows.length > 0, "No hotel records available");
+
+    logExpected(
+        JSON.stringify(rows.map(row => row.hotel_id)),
+        "No existing hotel ID should contain NULL."
+    );
+
+    logActual(
+        rows.every(row => row.hotel_id !== null)
+            ? "No NULL hotel IDs were found."
+            : "NULL hotel IDs were found."
+    );
 
     for (const row of rows) {
         assert(row.hotel_id !== null);
@@ -132,23 +216,43 @@ Deno.test("Hotel ID - Retrieve existing hotel", async () => {
 
         const hotelId = hotels[0].hotel_id;
 
+        logExpected(
+            hotelId,
+            "The correct hotel record should be retrieved."
+        );
+
         const [result] = await connection.execute(
             "SELECT * FROM hotels WHERE hotel_id = ?",
             [hotelId]
         );
 
+        logActual(
+            result.length === 1 &&
+            result[0].hotel_id === hotelId
+                ? `Hotel ID ${hotelId} was successfully retrieved.`
+                : "The correct hotel record was not retrieved."
+        );
+
         assertEquals(result.length, 1);
         assertEquals(result[0].hotel_id, hotelId);
+
     } finally {
         await connection.end();
     }
 });
 
-// Test 10: Retrieve a non-existing hotel ID.
-Deno.test("Hotel ID - Non-existing hotel", async () => {
+// Test 10: Search for a hotel using a NULL ID.
+Deno.test("Hotel ID - Retrieve hotel using NULL", async () => {
+    logExpected(
+        "NULL",
+        "No hotel record should be returned."
+    );
+
     const rows = await queryDatabase(
         "SELECT * FROM hotels WHERE hotel_id IS NULL"
     );
+
+    logActual(`${rows.length} hotel records returned.`);
 
     assertEquals(rows.length, 0);
 });
@@ -206,11 +310,26 @@ async function insertTestHotel(connection, hotelId) {
 // Verify that an explicitly supplied hotel ID is stored.
 async function assertHotelIdAccepted(hotelId) {
     await withTemporaryHotelTable(async (connection) => {
-        await insertTestHotel(connection, hotelId);
+
+        logExpected(hotelId, "Accepted");
+
+        try {
+            await insertTestHotel(connection, hotelId);
+        } catch (error) {
+            logActual(`Rejected - ${error.message}`);
+            throw error;
+        }
 
         const [rows] = await connection.execute(
             "SELECT hotel_id FROM hotel_id_test WHERE hotel_id = ?",
             [hotelId]
+        );
+
+        logActual(
+            rows.length === 1 &&
+            rows[0].hotel_id === hotelId
+                ? "Accepted"
+                : "Inserted value could not be verified."
         );
 
         assertEquals(rows.length, 1);
@@ -221,8 +340,18 @@ async function assertHotelIdAccepted(hotelId) {
 // Verify that an invalid hotel ID is rejected.
 async function assertHotelIdRejected(hotelId, expectedCode) {
     await withTemporaryHotelTable(async (connection) => {
+
+        logExpected(hotelId, "Rejected");
+
         const error = await assertRejects(async () => {
-            await insertTestHotel(connection, hotelId);
+            try {
+                await insertTestHotel(connection, hotelId);
+            } catch (error) {
+                logActual("Rejected");
+                throw error;
+            }
+
+            logActual("Accepted");
         });
 
         assertEquals(error.code, expectedCode);
@@ -235,7 +364,7 @@ async function assertHotelIdRejected(hotelId, expectedCode) {
     });
 }
 
-// Extreme Min
+// Test 11: Extreme Min
 Deno.test("Hotel ID - Extreme Min (-9999999999)", async () => {
     await assertHotelIdRejected(
         -9999999999,
@@ -243,7 +372,7 @@ Deno.test("Hotel ID - Extreme Min (-9999999999)", async () => {
     );
 });
 
-// Min -1
+// Test 12: Min -1
 Deno.test("Hotel ID - Min -1 (-2147483649)", async () => {
     await assertHotelIdRejected(
         -2147483649,
@@ -251,27 +380,27 @@ Deno.test("Hotel ID - Min -1 (-2147483649)", async () => {
     );
 });
 
-// Min Boundary
+// Test 13: Min Boundary
 Deno.test("Hotel ID - Min Boundary (-2147483648)", async () => {
     await assertHotelIdAccepted(-2147483648);
 });
 
-// Min +1
+// Test 14: Min +1
 Deno.test("Hotel ID - Min +1 (-2147483647)", async () => {
     await assertHotelIdAccepted(-2147483647);
 });
 
-// Max -1
+// Test 15: Max -1
 Deno.test("Hotel ID - Max -1 (2147483646)", async () => {
     await assertHotelIdAccepted(2147483646);
 });
 
-// Max Boundary
+// Test 16: Max Boundary
 Deno.test("Hotel ID - Max Boundary (2147483647)", async () => {
     await assertHotelIdAccepted(2147483647);
 });
 
-// Max +1
+// Test 17: Max +1
 Deno.test("Hotel ID - Max +1 (2147483648)", async () => {
     await assertHotelIdRejected(
         2147483648,
@@ -279,12 +408,12 @@ Deno.test("Hotel ID - Max +1 (2147483648)", async () => {
     );
 });
 
-// Mid
+// Test 18: Mid
 Deno.test("Hotel ID - Mid (1073741824)", async () => {
     await assertHotelIdAccepted(1073741824);
 });
 
-// Extreme Max
+// Test 19: Extreme Max
 Deno.test("Hotel ID - Extreme Max (9999999999)", async () => {
     await assertHotelIdRejected(
         9999999999,
@@ -292,7 +421,7 @@ Deno.test("Hotel ID - Extreme Max (9999999999)", async () => {
     );
 });
 
-// Invalid data type
+// Test 20: Invalid data type
 Deno.test("Hotel ID - Invalid data type (abc)", async () => {
     await assertHotelIdRejected(
         "abc",
@@ -300,54 +429,93 @@ Deno.test("Hotel ID - Invalid data type (abc)", async () => {
     );
 });
 
-// Other test: Duplicate primary key
+// Test 21: Duplicate primary key
 Deno.test("Hotel ID - Duplicate primary key (1)", async () => {
     await withTemporaryHotelTable(async (connection) => {
+
+        logExpected(
+            "Duplicate ID (1)",
+            "Rejected"
+        );
+
         await insertTestHotel(connection, 1);
 
         const error = await assertRejects(async () => {
-            await insertTestHotel(connection, 1);
+            try {
+                await insertTestHotel(connection, 1);
+            } catch (error) {
+                logActual(`Rejected - ${error.code}`);
+                throw error;
+            }
+
+            logActual("Accepted");
         });
 
         assertEquals(error.code, "ER_DUP_ENTRY");
     });
 });
 
-// Other test: NULL input generates an ID
+// Test 22: NULL input generates an ID.
 Deno.test("Hotel ID - Automatic generation (NULL)", async () => {
     await withTemporaryHotelTable(async (connection) => {
+
+        logExpected(
+            "NULL",
+            "Accepted with an automatically generated positive ID."
+        );
+
         const result = await insertTestHotel(connection, null);
 
+        logActual(`Accepted - Generated ID: ${result.insertId}`);
+
         assert(Number.isInteger(result.insertId));
         assert(result.insertId > 0);
     });
 });
 
-// Other test: Zero generates an ID
+// Test 23: Zero generates an ID.
 Deno.test("Hotel ID - Automatic generation (0)", async () => {
     await withTemporaryHotelTable(async (connection) => {
+
+        logExpected(
+            0,
+            "Accepted with an automatically generated positive ID."
+        );
+
         const result = await insertTestHotel(connection, 0);
+
+        logActual(`Accepted - Generated ID: ${result.insertId}`);
 
         assert(Number.isInteger(result.insertId));
         assert(result.insertId > 0);
     });
 });
 
-// Other test: Positive ID
+// Test 24: Positive ID
 Deno.test("Hotel ID - Positive ID (1)", async () => {
     await assertHotelIdAccepted(1);
 });
 
-// Other test: Negative ID
+// Test 25: Negative ID
 Deno.test("Hotel ID - Negative ID (-1)", async () => {
     await assertHotelIdAccepted(-1);
 });
 
-// Other test: Automatic generation produces unique IDs
+// Test 26: Automatic generation produces unique IDs.
 Deno.test("Hotel ID - Unique generated IDs (NULL, NULL)", async () => {
     await withTemporaryHotelTable(async (connection) => {
+
+        logExpected(
+            "NULL, NULL",
+            "Accepted with two unique, increasing positive IDs."
+        );
+
         const first = await insertTestHotel(connection, null);
         const second = await insertTestHotel(connection, null);
+
+        logActual(
+            `Accepted - Generated IDs: ${first.insertId}, ${second.insertId}`
+        );
 
         assert(first.insertId > 0);
         assert(second.insertId > first.insertId);
